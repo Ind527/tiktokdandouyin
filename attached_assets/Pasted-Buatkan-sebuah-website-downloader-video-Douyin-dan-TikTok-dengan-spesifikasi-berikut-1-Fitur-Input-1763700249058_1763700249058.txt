@@ -1,0 +1,76 @@
+Buatkan sebuah website downloader video Douyin dan TikTok dengan spesifikasi berikut:
+1. Fitur Input Link Fleksibel
+User dapat menempel teks apapun, contohnya:
+“nih bang videonya https://www.tiktok.com/@xxx/video/123”
+“https://v.douyin.com/aBcDeF/ tolong download”
+Sistem harus memakai regex extractor untuk menemukan link tikTok/Douyin yang valid.
+Regex contoh:
+TikTok: https?:\/\/(www\.)?tiktok\.com\/[^\s]+
+Douyin: https?:\/\/(www\.)?douyin\.com\/[^\s]+|https?:\/\/v\.douyin\.com\/[^\s]+
+2. Anti Duplicate Video Download
+Sistem harus mencatat setiap video yang pernah didownload seluruh user.
+Jika link video sudah pernah didownload:
+Sistem harus menolak dengan pesan: “Video ini sudah pernah di-download.”
+Gunakan:
+Hash video_id, misalnya dari URL atau metadata API.
+Simpan ke database.
+3. Download Video Kualitas HD
+Sistem harus mengambil video kualitas tertinggi yang tersedia (HD atau Full HD) tanpa watermark jika memang link publik menyediakan.
+Jangan mem-bypass DRM atau proteksi digital apapun.
+Jika hanya resolusi biasa yang tersedia, sistem tampilkan pilihan kualitas.
+4. Pencatatan Aktivitas User
+Website harus mencatat seluruh aktivitas, meliputi:
+Dicatat	Keterangan
+IP Address user	Untuk analitik & keamanan
+User Agent	Device/browser
+Waktu akses	Timestamp
+Link yang dikirim	Input mentah user
+Link yang diekstrak	Link final setelah regex
+Status download	Berhasil / gagal / duplicate
+Video ID	ID unik
+Kualitas video	HD / SD
+Simpan semua log ke database.
+5. Sistem Backend
+Gunakan teknologi berikut:
+Backend: Node.js (Express) / Python (FastAPI)
+Database: MongoDB / PostgreSQL
+Storage:
+Video tidak perlu disimpan, cukup di-streaming dari sumber ke user
+Simpan hanya metadata download
+Queue worker (opsional): BullMQ / Redis untuk proses download cepat
+6. API Endpoint
+Buat endpoint berikut:
+POST /api/extract
+Input: teks bebas dari user
+Output:
+{
+  "success": true,
+  "extracted_url": "https://www.tiktok.com/xxx/video/123"
+}
+POST /api/download
+Input:
+{
+  "url": "https://www.tiktok.com/@abc/video/123"
+}
+Proses:
+Validasi URL
+Ekstrak ID video
+Cek database → apakah sudah pernah di-download
+Jika pernah → tolak
+Jika belum → fetch metadata & HD URL
+Log aktivitas user
+Kirim file ke user
+Output:
+{
+  "success": true,
+  "video_id": "123",
+  "download_url": "https://server.com/temp/abc123.mp4",
+  "quality": "1080p"
+}
+7. Dashboard Admin
+Buat halaman admin berisi:
+Total download
+Total user unik
+IP terbanyak download
+Daftar link video yang sudah pernah di-download
+Tabel log lengkap aktivitas
